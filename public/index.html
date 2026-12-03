@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#111318" />
+  <title>Ankit's Gym</title>
+  <link rel="icon" href="logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <h1>
+      <!-- Same drawing as logo.svg, inline so the colors follow the theme. -->
+      <svg class="app-logo" viewBox="0 0 24 24" aria-hidden="true">
+        <rect width="24" height="24" rx="6" fill="var(--logo-bg)" />
+        <rect x="2.5" y="7" width="3.5" height="10" rx="1.2" fill="var(--logo-1)" />
+        <rect x="18" y="7" width="3.5" height="10" rx="1.2" fill="var(--logo-1)" />
+        <rect x="6" y="5" width="2.6" height="14" rx="1" fill="var(--logo-2)" />
+        <rect x="15.4" y="5" width="2.6" height="14" rx="1" fill="var(--logo-2)" />
+        <rect x="8.6" y="10.6" width="6.8" height="2.8" rx="1" fill="var(--logo-1)" />
+      </svg><span id="app-title">Gym</span>
+    </h1>
+    <button id="switch-user-btn" class="btn btn-secondary" type="button" aria-label="Switch person" title="Switch person" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+    </button>
+  </header>
+
+  <!-- WHO'S LIFTING: shown until someone is picked on this device -->
+  <section id="user-picker" class="user-picker" hidden>
+    <h2 class="section-heading">Who's lifting?</h2>
+    <div id="user-picker-list" class="user-picker-list"></div>
+  </section>
+
+  <div id="pr-popup" class="pr-popup" role="dialog" aria-modal="true" aria-labelledby="pr-title" hidden>
+    <div class="pr-card">
+      <img id="pr-photo" alt="" />
+      <h2 id="pr-title">New personal best!</h2>
+      <p id="pr-detail" class="pr-detail"></p>
+      <p id="pr-previous" class="muted pr-previous"></p>
+      <button id="pr-close-btn" class="btn btn-primary" type="button">Let's go</button>
+    </div>
+  </div>
+
+  <main id="app">
+    <!-- TODAY -->
+    <section id="view-today" class="view">
+      <div id="today-no-workout" class="card" hidden>
+        <div id="start-motivation" class="start-motivation" hidden>
+          <img id="start-photo" alt="" />
+          <p id="start-cheer" class="start-cheer"></p>
+        </div>
+        <p id="no-workout-text">No workout in progress.</p>
+        <label class="field">
+          <span>Plan</span>
+          <select id="start-plan-select"></select>
+        </label>
+        <p id="start-plan-next" class="muted"></p>
+        <div id="start-plan-days" class="plan-chip-list"></div>
+        <button id="start-workout-btn" class="btn btn-primary">Start Workout</button>
+        <button id="visit-toggle" class="btn-link visit-toggle" type="button">+ Log a gym visit without sets</button>
+        <div id="visit-form" class="visit-form" hidden>
+          <label class="field">
+            <span>Date</span>
+            <input type="date" id="visit-date" />
+          </label>
+          <label class="field">
+            <span>What did you do?</span>
+            <input type="text" id="visit-label" maxlength="80" placeholder="e.g. Personal trainer, cardio, short session" />
+          </label>
+          <label class="field">
+            <span>Counts as plan day</span>
+            <select id="visit-preset"></select>
+          </label>
+          <button id="visit-save-btn" class="btn btn-secondary" type="button">Log visit</button>
+        </div>
+      </div>
+
+      <div id="today-active-workout" class="card" hidden>
+        <div class="row-between">
+          <div>
+            <strong id="active-workout-date"></strong>
+          </div>
+          <button id="finish-workout-btn" class="btn btn-secondary">Finish Workout</button>
+        </div>
+      </div>
+
+      <div id="today-plan-card" class="card" hidden>
+        <div class="row-between">
+          <h2>Today's Plan</h2>
+          <select id="plan-preset-select">
+            <option value="">No preset</option>
+          </select>
+        </div>
+        <div id="plan-exercise-list" class="plan-chip-list"></div>
+      </div>
+
+      <div id="today-add-set-card" class="card" hidden>
+        <h2>Log a Set</h2>
+        <div class="field">
+          <div class="select-with-btn">
+            <select id="exercise-select" aria-label="Exercise"></select>
+            <button id="new-exercise-toggle" class="btn btn-secondary btn-icon" type="button" aria-label="New exercise" title="New exercise">+</button>
+            <button id="swap-exercise-btn" class="btn btn-secondary btn-icon" type="button" aria-label="Swap exercise" title="Swap exercise">⇄</button>
+            <button id="progress-jump-btn" class="btn btn-secondary btn-icon" type="button" aria-label="See progress for this exercise" title="See progress">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
+            </button>
+            <button id="undo-swap-btn" class="btn btn-secondary btn-icon btn-undo-swap" type="button" hidden>↺</button>
+          </div>
+        </div>
+        <div id="swap-picker-wrap" class="field" hidden>
+          <span id="swap-picker-label"></span>
+          <select id="swap-picker"></select>
+        </div>
+        <div id="new-exercise-form" hidden>
+          <label class="field">
+            <span>Exercise name</span>
+            <input type="text" id="new-exercise-name" placeholder="e.g. Cable Fly" />
+          </label>
+          <div class="field">
+            <span>Muscle groups</span>
+            <div id="new-exercise-groups" class="checkbox-grid"></div>
+          </div>
+          <button id="save-exercise-btn" class="btn btn-secondary" type="button">Save Exercise</button>
+        </div>
+
+        <div id="last-time-info" class="last-time"></div>
+
+        <div class="set-inputs">
+          <label class="field small">
+            <span>Weight</span>
+            <input type="number" inputmode="decimal" id="weight-input" placeholder="lb" />
+          </label>
+          <label class="field reps-field">
+            <span>Reps: <strong id="reps-value">5</strong></span>
+            <input type="range" id="reps-input" min="1" max="12" step="1" value="5" />
+          </label>
+        </div>
+        <button id="add-set-btn" class="btn btn-primary">Add Set</button>
+      </div>
+
+      <div id="today-log" hidden></div>
+    </section>
+
+    <!-- HISTORY -->
+    <section id="view-history" class="view" hidden>
+      <div class="card">
+        <button id="coverage-toggle" class="collapse-header" type="button" aria-expanded="false" aria-controls="coverage-body">
+          <span class="collapse-title">This Week's Coverage</span>
+          <span class="collapse-meta">
+            <span id="coverage-summary" class="muted"></span>
+            <span class="collapse-chevron" aria-hidden="true"></span>
+          </span>
+        </button>
+        <div id="coverage-body" hidden>
+          <p id="coverage-note" class="muted coverage-note">Muscle groups trained since Mon 12:00 AM.</p>
+          <ul id="coverage-list" class="coverage-list"></ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <button id="calendar-prev-btn" class="btn btn-secondary" type="button">‹ Earlier</button>
+          <button id="calendar-next-btn" class="btn btn-secondary" type="button">Later ›</button>
+        </div>
+        <div id="calendar-months"></div>
+      </div>
+
+      <div id="calendar-day-detail"></div>
+    </section>
+
+    <!-- PROGRESS -->
+    <section id="view-progress" class="view" hidden>
+      <div class="card">
+        <h2>Exercise Progress</h2>
+        <div class="field">
+          <select id="progress-exercise-select" aria-label="Exercise"></select>
+        </div>
+      </div>
+      <div id="progress-history"></div>
+    </section>
+
+    <!-- PRESETS -->
+    <section id="view-presets" class="view" hidden>
+      <div class="row-between heading-row">
+        <h2 class="section-heading">Plans</h2>
+        <button id="plan-form-toggle" class="btn btn-secondary" type="button">+ New Plan</button>
+      </div>
+      <div id="plan-form" class="card" hidden>
+        <h2 id="plan-form-title">New Plan</h2>
+        <label class="field">
+          <span>Name</span>
+          <input type="text" id="plan-name-input" placeholder="e.g. 3-Day Split" />
+        </label>
+        <div class="field">
+          <span>Order</span>
+          <div id="plan-order-list" class="preset-order-list"></div>
+        </div>
+        <div class="field">
+          <span>Presets (tap to include/exclude)</span>
+          <div id="plan-preset-picker" class="checkbox-grid"></div>
+        </div>
+        <div class="row-between">
+          <button id="save-plan-btn" class="btn btn-primary" type="button">Save Plan</button>
+          <button id="cancel-plan-edit-btn" class="btn btn-secondary" type="button" hidden>Cancel</button>
+        </div>
+      </div>
+
+      <div id="plans-list"></div>
+
+      <div class="row-between heading-row">
+        <h2 class="section-heading">Presets</h2>
+        <button id="preset-form-toggle" class="btn btn-secondary" type="button">+ New Preset</button>
+      </div>
+      <div id="preset-form" class="card" hidden>
+        <h2 id="preset-form-title">New Preset</h2>
+        <label class="field">
+          <span>Name</span>
+          <input type="text" id="preset-name-input" placeholder="e.g. Day 1" />
+        </label>
+        <div class="field">
+          <span>Order</span>
+          <div id="preset-order-list" class="preset-order-list"></div>
+        </div>
+        <div class="field">
+          <span>Exercises (tap to include/exclude)</span>
+          <div id="preset-exercise-picker" class="checkbox-grid"></div>
+        </div>
+        <div class="row-between">
+          <button id="save-preset-btn" class="btn btn-primary" type="button">Save Preset</button>
+          <button id="cancel-preset-edit-btn" class="btn btn-secondary" type="button" hidden>Cancel</button>
+        </div>
+      </div>
+
+      <div id="presets-list"></div>
+
+      <h2 class="section-heading">Preferences</h2>
+      <div class="card">
+        <label class="toggle-row">
+          <span>When a preset is selected, only show its exercises in the Log a Set dropdown</span>
+          <input type="checkbox" id="filter-by-preset-toggle" class="toggle-switch" />
+        </label>
+        <div class="toggle-row photo-row">
+          <span>Motivation photo</span>
+          <div class="photo-row-actions">
+            <img id="photo-preview" class="photo-preview" alt="" hidden />
+            <button id="photo-upload-btn" class="btn btn-secondary btn-small" type="button">Upload</button>
+            <button id="photo-remove-btn" class="icon-btn icon-btn-danger icon-btn-small" type="button" aria-label="Remove photo" title="Remove photo" hidden></button>
+            <input id="photo-input" type="file" accept="image/*" hidden />
+          </div>
+        </div>
+        <label class="toggle-row">
+          <span>Theme</span>
+          <select id="theme-select" class="small-select"></select>
+        </label>
+        <div class="reset-row">
+          <div class="reset-line">
+            <span>Weekly reset</span>
+            <div class="reset-pickers">
+              <select id="reset-day-select" class="small-select" aria-label="Reset day"></select>
+              <select id="reset-hour-select" class="small-select" aria-label="Reset time"></select>
+            </div>
+          </div>
+          <p id="next-reset-text" class="muted reset-detail"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tab-bar">
+    <button class="tab-btn active" data-view="today">Today</button>
+    <button class="tab-btn" data-view="history">History</button>
+    <button class="tab-btn" data-view="progress">Progress</button>
+    <button class="tab-btn" data-view="presets">Settings</button>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>

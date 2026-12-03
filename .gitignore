@@ -1,0 +1,3 @@
+node_modules/
+server/gymprogress.db
+server/.env
